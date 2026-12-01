@@ -39,6 +39,20 @@ jobs:
     defaults:
       run:
         working-directory: services/identity
+    services:
+      identity-db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: identity
+          POSTGRES_PASSWORD: identity
+          POSTGRES_DB: identity
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U identity -d identity"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,3 +67,5 @@ jobs:
 
       - name: Test
         run: uv run pytest
+        env:
+          IDENTITY_DATABASE_URL: postgresql+asyncpg://identity:identity@localhost:5432/identity
