@@ -11,4 +11,6 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    # Fields are filled from environment variables at runtime, which a static
+    # type checker can't see, so it wrongly reports database_url as missing.
+    return Settings()  # pyright: ignore[reportCallIssue]
