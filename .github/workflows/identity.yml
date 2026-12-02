@@ -39,6 +39,8 @@ jobs:
     defaults:
       run:
         working-directory: services/identity
+    env:
+      IDENTITY_DATABASE_URL: postgresql+asyncpg://identity:identity@localhost:5432/identity
     services:
       identity-db:
         image: postgres:18
@@ -65,7 +67,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Run migrations
+        run: uv run alembic upgrade head
+
       - name: Test
         run: uv run pytest
-        env:
-          IDENTITY_DATABASE_URL: postgresql+asyncpg://identity:identity@localhost:5432/identity
