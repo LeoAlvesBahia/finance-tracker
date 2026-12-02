@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
@@ -76,3 +78,23 @@ async def test_register_rejects_invalid_input(
     response = await client.post("/users", json={**NEW_USER, **changes})
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("missing", ["email", "password", "name"])
+async def test_register_requires_every_field(client: AsyncClient, missing: str) -> None:
+    body = {field: value for field, value in NEW_USER.items() if field != missing}
+
+    response = await client.post("/users", json=body)
+
+    assert response.status_code == 422
+
+
+async def test_simultaneous_registrations_with_the_same_email(
+    committing_client: AsyncClient,
+) -> None:
+    responses = await asyncio.gather(
+        committing_client.post("/users", json=NEW_USER),
+        committing_client.post("/users", json=NEW_USER),
+    )
+
+    assert sorted(response.status_code for response in responses) == [201, 409]

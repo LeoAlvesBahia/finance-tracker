@@ -5,6 +5,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 from testcontainers.community.postgres import PostgresContainer
 
@@ -55,3 +56,25 @@ async def client(session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+async def committing_client(database_url: str) -> AsyncGenerator[AsyncClient]:
+    # For tests that need real commits on separate connections, like two
+    # simultaneous requests. Each request gets its own session, as in the app,
+    # and the tables are emptied afterwards instead of rolled back.
+    engine = make_engine(database_url)
+    session_factory = make_sessionmaker(engine)
+
+    async def override_get_session() -> AsyncGenerator[AsyncSession]:
+        async with session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = override_get_session
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client
+    app.dependency_overrides.clear()
+    async with engine.begin() as connection:
+        await connection.execute(text("TRUNCATE users"))
+    await engine.dispose()
