@@ -31,9 +31,6 @@ dev = [
     "ruff>=0.17.6",
 ]
 
-[tool.ruff]
-line-length = 100
-
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
 
