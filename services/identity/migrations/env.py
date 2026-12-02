@@ -27,6 +27,12 @@ target_metadata = Base.metadata
 # ... etc.
 
 
+def database_url() -> str:
+    # Code that runs migrations (like the tests) can pass its own URL;
+    # otherwise use the app settings.
+    return config.attributes.get("database_url") or get_settings().database_url
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
 
@@ -39,7 +45,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = get_settings().database_url
+    url = database_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -64,9 +70,7 @@ async def run_async_migrations() -> None:
 
     """
 
-    connectable = create_async_engine(
-        get_settings().database_url, poolclass=pool.NullPool
-    )
+    connectable = create_async_engine(database_url(), poolclass=pool.NullPool)
 
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
