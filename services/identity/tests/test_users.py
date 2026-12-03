@@ -92,9 +92,9 @@ async def test_register_requires_every_field(client: AsyncClient, missing: str) 
 async def test_simultaneous_registrations_with_the_same_email(
     committing_client: AsyncClient,
 ) -> None:
-    responses = await asyncio.gather(
-        committing_client.post("/users", json=NEW_USER),
-        committing_client.post("/users", json=NEW_USER),
-    )
+    async with asyncio.TaskGroup() as group:
+        first = group.create_task(committing_client.post("/users", json=NEW_USER))
+        second = group.create_task(committing_client.post("/users", json=NEW_USER))
 
-    assert sorted(response.status_code for response in responses) == [201, 409]
+    status_codes = sorted([first.result().status_code, second.result().status_code])
+    assert status_codes == [201, 409]
