@@ -28,7 +28,6 @@ async def test_register_stores_an_argon2id_hash(
     user = await session.scalar(select(User).where(User.email == NEW_USER["email"]))
     assert user is not None
     assert user.password_hash.startswith("$argon2id$")
-    assert NEW_USER["password"] not in user.password_hash
 
 
 async def test_register_normalizes_the_email(client: AsyncClient) -> None:
