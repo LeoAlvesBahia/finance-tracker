@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_e
 from testcontainers.community.postgres import PostgresContainer
 
 from identity.db import get_session, make_sessionmaker
+from identity.keys import get_private_key
 from identity.main import app
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -54,11 +55,14 @@ async def session(connection: AsyncConnection) -> AsyncGenerator[AsyncSession]:
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncGenerator[AsyncClient]:
+async def client(
+    session: AsyncSession, private_key: rsa.RSAPrivateKey
+) -> AsyncGenerator[AsyncClient]:
     async def override_get_session() -> AsyncGenerator[AsyncSession]:
         yield session
 
     app.dependency_overrides[get_session] = override_get_session
+    app.dependency_overrides[get_private_key] = lambda: private_key
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
