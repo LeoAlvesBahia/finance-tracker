@@ -31,3 +31,14 @@ class UserRead(BaseModel):
     email: str
     name: str
     created_at: datetime
+
+
+class LoginRequest(BaseModel):
+    email: NormalizedEmail
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+    expires_in: int
