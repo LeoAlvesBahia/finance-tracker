@@ -4,6 +4,7 @@ from typing import Annotated, Any
 
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 from fastapi import Depends, FastAPI, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
@@ -11,8 +12,9 @@ from identity.config import get_settings
 from identity.db import get_session, make_sessionmaker
 from identity.keys import get_private_key, load_private_key, public_jwk
 from identity.models import User
-from identity.schemas import UserCreate, UserRead
-from identity.security import hash_password
+from identity.schemas import LoginRequest, TokenResponse, UserCreate, UserRead
+from identity.security import hash_password, verify_password
+from identity.tokens import TOKEN_LIFETIME, create_access_token
 
 
 @asynccontextmanager
@@ -55,3 +57,26 @@ async def create_user(
             status.HTTP_409_CONFLICT, "Email already registered"
         ) from None
     return user
+
+
+@app.post("/auth/login")
+async def login(
+    body: LoginRequest,
+    session: Annotated[AsyncSession, Depends(get_session)],
+    private_key: Annotated[RSAPrivateKey, Depends(get_private_key)],
+) -> TokenResponse:
+    user = await session.scalar(select(User).where(User.email == body.email))
+    valid = await verify_password(user.password_hash if user else None, body.password)
+    if user is None or not valid:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return TokenResponse(
+        access_token=create_access_token(user.id, private_key),
+        # "bearer" names the token type for the Authorization header; it is not
+        # a password, which is what ruff's S106 suspects.
+        token_type="bearer",  # noqa: S106
+        expires_in=int(TOKEN_LIFETIME.total_seconds()),
+    )
