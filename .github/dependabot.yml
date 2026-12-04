@@ -4,7 +4,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    labels: [ci]
+    labels: [dependencies, ci]
     groups:
       github-actions:
         patterns: ["*"]
@@ -14,7 +14,7 @@ updates:
     directory: /services/identity
     schedule:
       interval: weekly
-    labels: [identity]
+    labels: [dependencies, identity]
     groups:
       identity-dependencies:
         patterns: ["*"]
