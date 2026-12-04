@@ -1,5 +1,4 @@
-import base64
-
+import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from identity.keys import public_jwk, thumbprint
@@ -21,11 +20,6 @@ RFC_7638_JWK = {
 RFC_7638_THUMBPRINT = "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
 
 
-def decode_int(value: str) -> int:
-    padded = value + "=" * (-len(value) % 4)
-    return int.from_bytes(base64.urlsafe_b64decode(padded), "big")
-
-
 def test_thumbprint_matches_the_rfc_7638_example() -> None:
     assert thumbprint(RFC_7638_JWK) == RFC_7638_THUMBPRINT
 
@@ -37,15 +31,14 @@ def test_public_jwk_has_only_the_published_fields(
     assert set(public_jwk(private_key)) == {"kty", "kid", "alg", "use", "n", "e"}
 
 
-def test_public_jwk_describes_the_key(private_key: rsa.RSAPrivateKey) -> None:
+def test_public_jwk_verifies_tokens_signed_with_the_key(
+    private_key: rsa.RSAPrivateKey,
+) -> None:
     jwk = public_jwk(private_key)
-    numbers = private_key.public_key().public_numbers()
+    token = jwt.encode({"sub": "ana"}, private_key, algorithm="RS256")
 
-    assert jwk["kty"] == "RSA"
-    assert jwk["alg"] == "RS256"
     assert jwk["use"] == "sig"
-    assert decode_int(jwk["n"]) == numbers.n
-    assert decode_int(jwk["e"]) == numbers.e
+    assert jwt.decode(token, jwt.PyJWK(jwk), algorithms=["RS256"]) == {"sub": "ana"}
 
 
 def test_kid_is_stable_for_a_key_and_differs_between_keys(
