@@ -7,10 +7,10 @@ from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 
-from identity.db import get_session, make_engine, make_sessionmaker
+from identity.db import get_session, make_sessionmaker
 from identity.main import app
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -34,7 +34,7 @@ def private_key() -> rsa.RSAPrivateKey:
 
 @pytest.fixture
 async def connection(database_url: str) -> AsyncGenerator[AsyncConnection]:
-    engine = make_engine(database_url)
+    engine = create_async_engine(database_url)
     async with engine.connect() as connection:
         transaction = await connection.begin()
         yield connection
@@ -70,7 +70,7 @@ async def committing_client(database_url: str) -> AsyncGenerator[AsyncClient]:
     # For tests that need real commits on separate connections, like two
     # simultaneous requests. Each request gets its own session, as in the app,
     # and the tables are emptied afterwards instead of rolled back.
-    engine = make_engine(database_url)
+    engine = create_async_engine(database_url)
     session_factory = make_sessionmaker(engine)
 
     async def override_get_session() -> AsyncGenerator[AsyncSession]:

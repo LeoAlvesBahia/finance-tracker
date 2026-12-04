@@ -4,10 +4,10 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from identity.config import get_settings
-from identity.db import get_session, make_engine, make_sessionmaker
+from identity.db import get_session, make_sessionmaker
 from identity.models import User
 from identity.schemas import UserCreate, UserRead
 from identity.security import hash_password
@@ -15,7 +15,7 @@ from identity.security import hash_password
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-    engine = make_engine(get_settings().database_url)
+    engine = create_async_engine(get_settings().database_url)
     app.state.sessionmaker = make_sessionmaker(engine)
     yield
     await engine.dispose()
