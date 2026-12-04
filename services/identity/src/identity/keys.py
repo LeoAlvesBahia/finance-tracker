@@ -13,7 +13,7 @@ def thumbprint(jwk: dict[str, Any]) -> str:
     required = {name: jwk[name] for name in ("e", "kty", "n")}
     canonical = json.dumps(required, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(canonical.encode()).digest()
-    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+    return base64.urlsafe_b64encode(digest, padded=False).decode()
 
 
 def public_jwk(private_key: RSAPrivateKey) -> dict[str, Any]:
