@@ -1,0 +1,13 @@
+# Rebuilt inside the image; the local one only works on this machine.
+.venv/
+
+# Secrets never go into an image.
+.env
+keys/
+*.pem
+
+# Not needed to run the service.
+tests/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
