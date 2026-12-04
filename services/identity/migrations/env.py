@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from identity.config import get_settings
+from identity.config import DatabaseSettings
 from identity.models import Base
 
 # this is the Alembic Config object, which provides
@@ -29,8 +29,9 @@ target_metadata = Base.metadata
 
 def database_url() -> str:
     # Code that runs migrations (like the tests) can pass its own URL;
-    # otherwise use the app settings.
-    return config.attributes.get("database_url") or get_settings().database_url
+    # otherwise read only the database URL, since migrations don't need the key.
+    url = config.attributes.get("database_url")
+    return url or DatabaseSettings().database_url  # pyright: ignore[reportCallIssue]
 
 
 def run_migrations_offline() -> None:

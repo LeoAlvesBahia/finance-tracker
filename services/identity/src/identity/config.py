@@ -4,10 +4,17 @@ from pydantic import FilePath
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="IDENTITY_", env_file=".env")
+class DatabaseSettings(BaseSettings):
+    # The .env file also holds settings this class doesn't declare, like the key
+    # path; ignore them instead of failing.
+    model_config = SettingsConfigDict(
+        env_prefix="IDENTITY_", env_file=".env", extra="ignore"
+    )
 
     database_url: str
+
+
+class Settings(DatabaseSettings):
     private_key_path: FilePath
 
 
