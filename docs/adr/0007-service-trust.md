@@ -1,6 +1,6 @@
 # 0007. Services trust a JWT signed by identity with an asymmetric key
 
-- **Status:** Accepted
+- **Status:** Superseded by [0008](0008-cognito-replaces-identity.md)
 - **Date:** 2026-11-25
 
 ## Context
