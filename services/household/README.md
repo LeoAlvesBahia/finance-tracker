@@ -1,16 +1,21 @@
 # household
 
-Manages households and their members: a user creates a household and adds members, as described in the [v0 overview](../../docs/overview.md). Requests will be authenticated with Cognito access tokens ([ADR 0008](../../docs/adr/0008-cognito-replaces-identity.md)).
+Manages households and their members: a user creates a household and adds members, as described in the [v0 overview](../../docs/overview.md). Requests are authenticated with Cognito access tokens ([ADR 0008](../../docs/adr/0008-cognito-replaces-identity.md)).
 
-So far this is the walking skeleton: only the health check exists.
+So far it has the health check and `/me`.
 
 ## Endpoints
 
 | Method | Path | What it does |
 | --- | --- | --- |
 | `GET` | `/health` | Returns `{"status": "ok"}` |
+| `GET` | `/me` | Needs an access token. Returns the user id from the token. |
 
 Interactive API docs: http://localhost:8000/docs, once the service is running.
+
+## Settings
+
+Copy `.env.example` to `.env` and fill in the values from [docs/cognito.md](../../docs/cognito.md#where-it-lives). To call `/me`, get a token as that page shows and paste it in `/docs` under **Authorize**.
 
 ## Run with Docker Compose
 

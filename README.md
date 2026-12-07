@@ -33,7 +33,7 @@ What v0 does, in detail: [docs/overview.md](docs/overview.md).
 | Part | Status |
 | --- | --- |
 | Sign-in (Amazon Cognito) | Done: user pool and app client |
-| household | In progress: health check, Docker and CI |
+| household | In progress: health check, `/me`, Docker and CI |
 | ledger | Planned |
 | Kafka events | Planned |
 | Kubernetes and AWS deployment | Planned |
