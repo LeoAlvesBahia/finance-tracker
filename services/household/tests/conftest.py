@@ -1,13 +1,17 @@
 import os
 import time
-from collections.abc import AsyncGenerator, Callable
+from collections.abc import AsyncGenerator, Callable, Iterator
+from pathlib import Path
 from typing import Any
 
 import jwt
 import pytest
+from alembic import command
+from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from jwt.algorithms import RSAAlgorithm
+from testcontainers.community.postgres import PostgresContainer
 
 from household.auth import get_jwks_client
 from household.main import app
@@ -15,15 +19,27 @@ from household.main import app
 ISSUER = "https://issuer.test"
 JWKS_URL = "https://issuer.test/jwks"
 KID = "test-key"
+ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
 # household reads its settings from the environment, which beats a local .env,
 # so the tests always use these values and never a developer's real ones.
 os.environ.update(
     HOUSEHOLD_AUTH_ISSUER=ISSUER,
     HOUSEHOLD_AUTH_JWKS_URL=JWKS_URL,
-    # No test uses the database yet; this only lets the settings load.
+    # Tests give the endpoints their own database, so this URL is never used.
     HOUSEHOLD_DATABASE_URL="postgresql+asyncpg://unused",
 )
+
+
+@pytest.fixture(scope="session")
+def database_url() -> Iterator[str]:
+    """One real PostgreSQL for the whole test run, with the migrations applied."""
+    with PostgresContainer("postgres:19", driver="asyncpg") as postgres:
+        url = postgres.get_connection_url()
+        config = Config(ALEMBIC_INI)
+        config.attributes["database_url"] = url
+        command.upgrade(config, "head")
+        yield url
 
 
 class StaticJWKSClient(jwt.PyJWKClient):
