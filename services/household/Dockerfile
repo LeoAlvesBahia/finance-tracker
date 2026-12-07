@@ -34,6 +34,8 @@ RUN groupadd -r household && useradd --no-log-init -r -g household household
 WORKDIR /app
 
 COPY --from=builder /app/.venv /app/.venv
+COPY alembic.ini /app/alembic.ini
+COPY migrations /app/migrations
 
 ENV PATH="/app/.venv/bin:$PATH"
 

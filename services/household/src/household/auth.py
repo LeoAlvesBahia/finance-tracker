@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated
 
@@ -13,6 +14,13 @@ AUDIENCE = "household"
 # Reads the "Authorization: Bearer <token>" header. In /docs, Authorize asks for
 # a token to paste.
 bearer = HTTPBearer(auto_error=False)
+
+
+@dataclass(frozen=True)
+class CurrentUser:
+    id: str
+    # Set only when the provider has verified the email (ADR 0011), in lowercase.
+    email: str | None
 
 
 @lru_cache
@@ -32,12 +40,12 @@ def unauthorized() -> HTTPException:
 
 # A plain def, not async: fetching the keys blocks, so FastAPI runs this in its
 # thread pool instead of on the event loop.
-def get_current_user_id(
+def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     settings: Annotated[Settings, Depends(get_settings)],
     jwks_client: Annotated[jwt.PyJWKClient, Depends(get_jwks_client)],
-) -> str:
-    """Return the user id of a valid access token, following ADR 0010."""
+) -> CurrentUser:
+    """Return the user behind a valid access token, following ADR 0010."""
     if credentials is None:
         raise unauthorized()
     token = credentials.credentials
@@ -54,4 +62,5 @@ def get_current_user_id(
         )
     except jwt.PyJWTError:
         raise unauthorized() from None
-    return claims["sub"]
+    email = claims.get("email") if claims.get("email_verified") is True else None
+    return CurrentUser(id=claims["sub"], email=email.lower() if email else None)

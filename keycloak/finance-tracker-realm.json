@@ -22,6 +22,7 @@
   ],
   "users": [
     {
+      "id": "4f1c2b8e-5d3a-4c7e-9b2f-8a6d1e3c5b70",
       "username": "alice",
       "email": "alice@example.com",
       "firstName": "Alice",

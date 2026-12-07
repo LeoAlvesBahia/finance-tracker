@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     auth_issuer: str
     auth_jwks_url: str
 
+    database_url: str
+
 
 @lru_cache
 def get_settings() -> Settings:
