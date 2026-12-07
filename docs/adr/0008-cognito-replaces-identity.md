@@ -1,6 +1,6 @@
 # 0008. Amazon Cognito replaces the hand-built identity service
 
-- **Status:** Accepted
+- **Status:** Superseded by [0010](0010-keycloak-replaces-cognito.md)
 - **Date:** 2026-12-06
 
 ## Context
