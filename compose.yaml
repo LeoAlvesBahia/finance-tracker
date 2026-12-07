@@ -1,4 +1,20 @@
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    # Dev mode, importing the finance-tracker realm from ./keycloak at startup.
+    command: start-dev --import-realm
+    environment:
+      # Local only: signs in to the admin console at http://localhost:8080.
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Tokens get the same issuer whether they're requested from the browser
+      # or from another container.
+      KC_HOSTNAME: http://localhost:8080
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
   household:
     build: ./services/household
     # Build on every `up` (cached, so fast) so code changes are always picked up.
