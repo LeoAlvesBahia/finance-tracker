@@ -23,5 +23,6 @@ services:
       HOUSEHOLD_AUTH_ISSUER: http://localhost:8080/realms/finance-tracker
       # Inside Docker, Keycloak is reached by its service name.
       HOUSEHOLD_AUTH_JWKS_URL: http://keycloak:8080/realms/finance-tracker/protocol/openid-connect/certs
+      HOUSEHOLD_DATABASE_URL: postgresql+asyncpg://household:household@household-db:5432/household
     ports:
       - "127.0.0.1:8000:8000"

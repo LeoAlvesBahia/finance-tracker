@@ -21,6 +21,8 @@ KID = "test-key"
 os.environ.update(
     HOUSEHOLD_AUTH_ISSUER=ISSUER,
     HOUSEHOLD_AUTH_JWKS_URL=JWKS_URL,
+    # No test uses the database yet; this only lets the settings load.
+    HOUSEHOLD_DATABASE_URL="postgresql+asyncpg://unused",
 )
 
 
