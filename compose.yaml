@@ -19,10 +19,42 @@ services:
     build: ./services/household
     # Build on every `up` (cached, so fast) so code changes are always picked up.
     pull_policy: build
-    environment:
+    environment: &household-environment
       HOUSEHOLD_AUTH_ISSUER: http://localhost:8080/realms/finance-tracker
       # Inside Docker, Keycloak is reached by its service name.
       HOUSEHOLD_AUTH_JWKS_URL: http://keycloak:8080/realms/finance-tracker/protocol/openid-connect/certs
       HOUSEHOLD_DATABASE_URL: postgresql+asyncpg://household:household@household-db:5432/household
     ports:
       - "127.0.0.1:8000:8000"
+    depends_on:
+      household-migrate:
+        condition: service_completed_successfully
+
+  # Runs the migrations once and exits. household starts only if they succeed.
+  household-migrate:
+    build: ./services/household
+    pull_policy: build
+    command: ["alembic", "upgrade", "head"]
+    environment: *household-environment
+    depends_on:
+      household-db:
+        condition: service_healthy
+
+  household-db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: household
+      POSTGRES_PASSWORD: household
+      POSTGRES_DB: household
+    volumes:
+      - household-db-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U household -d household"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  household-db-data:
