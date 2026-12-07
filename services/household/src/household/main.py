@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -56,3 +57,16 @@ async def create_household(
             status.HTTP_409_CONFLICT, "You are already in a household"
         ) from None
     return HouseholdOut(id=household.id, name=household.name)
+
+
+@app.get("/households")
+async def list_households(
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> list[HouseholdOut]:
+    households = await session.scalars(
+        select(Household)
+        .join(Membership, Membership.household_id == Household.id)
+        .where(Membership.user_id == user.id)
+    )
+    return [HouseholdOut(id=h.id, name=h.name) for h in households]

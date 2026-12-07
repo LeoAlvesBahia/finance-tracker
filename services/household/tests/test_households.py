@@ -50,3 +50,36 @@ async def test_missing_token_is_refused(client: AsyncClient) -> None:
     response = await client.post("/households", json={"name": "Home"})
 
     assert response.status_code == 401
+
+
+async def test_list_my_households(
+    client: AsyncClient, make_token: Callable[..., str]
+) -> None:
+    headers = {"Authorization": f"Bearer {make_token()}"}
+    created = await client.post("/households", json={"name": "Home"}, headers=headers)
+
+    response = await client.get("/households", headers=headers)
+
+    assert response.status_code == 200
+    assert response.json() == [created.json()]
+
+
+async def test_households_of_other_users_are_not_listed(
+    client: AsyncClient, make_token: Callable[..., str]
+) -> None:
+    ana = {"Authorization": f"Bearer {make_token()}"}
+    await client.post("/households", json={"name": "Home"}, headers=ana)
+    bruno = make_token(sub="user-456", email="bruno@example.com")
+
+    response = await client.get(
+        "/households", headers={"Authorization": f"Bearer {bruno}"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+async def test_list_without_token_is_refused(client: AsyncClient) -> None:
+    response = await client.get("/households")
+
+    assert response.status_code == 401
