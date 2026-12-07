@@ -1,0 +1,8 @@
+services:
+  household:
+    build: ./services/household
+    image: finance-tracker-household
+    # Build on every `up` (cached, so fast) so code changes are always picked up.
+    pull_policy: build
+    ports:
+      - "127.0.0.1:8000:8000"
