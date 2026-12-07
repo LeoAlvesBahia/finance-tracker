@@ -23,8 +23,6 @@ os.environ.update(
     HOUSEHOLD_AUTH_ISSUER=ISSUER,
     HOUSEHOLD_AUTH_JWKS_URL=JWKS_URL,
     HOUSEHOLD_AUTH_CLIENT_ID=CLIENT_ID,
-    HOUSEHOLD_AUTH_AUTHORIZATION_URL="https://issuer.test/authorize",
-    HOUSEHOLD_AUTH_TOKEN_URL="https://issuer.test/token",
 )
 
 

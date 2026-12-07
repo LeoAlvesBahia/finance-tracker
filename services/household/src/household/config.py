@@ -10,8 +10,6 @@ class Settings(BaseSettings):
     auth_issuer: str
     auth_jwks_url: str
     auth_client_id: str
-    auth_authorization_url: str
-    auth_token_url: str
 
 
 @lru_cache
