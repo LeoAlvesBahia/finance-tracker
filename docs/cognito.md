@@ -39,7 +39,7 @@ These ids aren't secrets: they appear inside every token. They're kept out of th
 | Refresh token rotation | On, with a 10-second grace period | Each refresh returns a new refresh token, and the old one stops working |
 | Token revocation | On | Signing out revokes the refresh token |
 | Prevent user existence errors | On | An unknown email and a wrong password get the same error |
-| Callback URL | `http://localhost:8000/docs/oauth2-redirect` | For signing in from FastAPI's `/docs` page later |
+| Callback URL | `http://localhost:8000/docs/oauth2-redirect` | Unused: Cognito's sign-in pages block the `/docs` popup |
 | OAuth grant type | Authorization code | |
 
 ## Getting a token in development
