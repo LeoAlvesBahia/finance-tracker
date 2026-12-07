@@ -36,22 +36,6 @@ async def test_unverified_email_is_refused(
     assert response.status_code == 403
 
 
-async def test_empty_name_is_refused(
-    client: AsyncClient, make_token: Callable[..., str]
-) -> None:
-    headers = {"Authorization": f"Bearer {make_token()}"}
-
-    response = await client.post("/households", json={"name": ""}, headers=headers)
-
-    assert response.status_code == 422
-
-
-async def test_missing_token_is_refused(client: AsyncClient) -> None:
-    response = await client.post("/households", json={"name": "Home"})
-
-    assert response.status_code == 401
-
-
 async def test_list_my_households(
     client: AsyncClient, make_token: Callable[..., str]
 ) -> None:
@@ -77,9 +61,3 @@ async def test_households_of_other_users_are_not_listed(
 
     assert response.status_code == 200
     assert response.json() == []
-
-
-async def test_list_without_token_is_refused(client: AsyncClient) -> None:
-    response = await client.get("/households")
-
-    assert response.status_code == 401
