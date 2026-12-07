@@ -57,4 +57,6 @@ docs/adr/            architecture decisions
 
 ## License
 
-[MIT](LICENSE)
+Copyright 2026 Leonardo Alves.
+
+Licensed under the [GNU Affero General Public License v3.0](LICENSE) ([ADR 0009](docs/adr/0009-agpl-and-commercial-license.md)). To use it under other terms, for example in a closed-source product, ask for a commercial license through my [GitHub profile](https://github.com/LeoAlvesBahia).
