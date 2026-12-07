@@ -27,7 +27,7 @@ Household and ledger accept only Cognito access tokens, sent in the `Authorizati
 - `client_id` is our app client id (Cognito access tokens carry `client_id` instead of `aud`)
 - `token_use` is `access`, so ID tokens are rejected
 
-The user id is the token's `sub` claim. The household id stays out of the token, for the reason given in [0004](0004-synchronous-call-then-events.md). Access tokens last 15 minutes; refresh tokens keep Cognito's default of 30 days.
+The user id is the token's `sub` claim. The household id stays out of the token, for the reason given in [0004](0004-synchronous-call-then-events.md). Access tokens last 15 minutes and refresh tokens 5 days, with refresh token rotation on.
 
 ## Consequences
 
