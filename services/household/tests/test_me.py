@@ -28,8 +28,7 @@ async def test_missing_token_is_rejected(client: AsyncClient) -> None:
     [
         pytest.param({"exp": int(time.time()) - 60}, id="expired"),
         pytest.param({"iss": "https://other-issuer.test"}, id="wrong issuer"),
-        pytest.param({"client_id": "other-client"}, id="wrong client id"),
-        pytest.param({"token_use": "id"}, id="id token"),
+        pytest.param({"aud": "finance-tracker"}, id="id token"),
     ],
 )
 async def test_invalid_claims_are_rejected(

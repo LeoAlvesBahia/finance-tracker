@@ -9,7 +9,6 @@ class Settings(BaseSettings):
     # The identity provider that issues the access tokens household accepts.
     auth_issuer: str
     auth_jwks_url: str
-    auth_client_id: str
 
 
 @lru_cache

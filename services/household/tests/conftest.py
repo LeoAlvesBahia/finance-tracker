@@ -14,7 +14,6 @@ from household.main import app
 
 ISSUER = "https://issuer.test"
 JWKS_URL = "https://issuer.test/jwks"
-CLIENT_ID = "test-client"
 KID = "test-key"
 
 # household reads its settings from the environment, which beats a local .env,
@@ -22,7 +21,6 @@ KID = "test-key"
 os.environ.update(
     HOUSEHOLD_AUTH_ISSUER=ISSUER,
     HOUSEHOLD_AUTH_JWKS_URL=JWKS_URL,
-    HOUSEHOLD_AUTH_CLIENT_ID=CLIENT_ID,
 )
 
 
@@ -52,8 +50,7 @@ def make_token(private_key: rsa.RSAPrivateKey) -> Callable[..., str]:
         payload = {
             "sub": "user-123",
             "iss": ISSUER,
-            "client_id": CLIENT_ID,
-            "token_use": "access",
+            "aud": "household",
             "iat": now,
             "exp": now + 900,
         } | claims
