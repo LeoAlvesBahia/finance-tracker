@@ -1,7 +1,6 @@
 {
   "folders": [
-    { "name": "root", "path": "." },
-    { "name": "identity", "path": "services/identity" }
+    { "name": "root", "path": "." }
   ],
   "settings": {
     "[python]": {
