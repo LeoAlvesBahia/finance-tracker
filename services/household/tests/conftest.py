@@ -61,6 +61,8 @@ async def client(private_key: rsa.RSAPrivateKey) -> AsyncGenerator[AsyncClient]:
         auth_issuer=ISSUER,
         auth_jwks_url="https://issuer.test/jwks",
         auth_client_id=CLIENT_ID,
+        auth_authorization_url="https://issuer.test/authorize",
+        auth_token_url="https://issuer.test/token",
     )
     app.dependency_overrides[get_jwks_client] = lambda: StaticJWKSClient(jwks)
     transport = ASGITransport(app=app)
