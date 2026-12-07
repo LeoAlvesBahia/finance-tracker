@@ -9,13 +9,16 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from jwt.algorithms import RSAAlgorithm
 
+from household.auth import get_jwks_client
+from household.main import app
+
 ISSUER = "https://issuer.test"
 JWKS_URL = "https://issuer.test/jwks"
 CLIENT_ID = "test-client"
 KID = "test-key"
 
-# household reads its settings when it's imported (the /docs sign-in needs the
-# provider's URLs then), so the test values are set before any import of it.
+# household reads its settings from the environment, which beats a local .env,
+# so the tests always use these values and never a developer's real ones.
 os.environ.update(
     HOUSEHOLD_AUTH_ISSUER=ISSUER,
     HOUSEHOLD_AUTH_JWKS_URL=JWKS_URL,
@@ -63,10 +66,6 @@ def make_token(private_key: rsa.RSAPrivateKey) -> Callable[..., str]:
 
 @pytest.fixture
 async def client(private_key: rsa.RSAPrivateKey) -> AsyncGenerator[AsyncClient]:
-    # Imported here, not at the top, so the settings above are already set.
-    from household.auth import get_jwks_client
-    from household.main import app
-
     jwk = RSAAlgorithm.to_jwk(private_key.public_key(), as_dict=True)
     jwks = {"keys": [jwk | {"kid": KID, "alg": "RS256", "use": "sig"}]}
     app.dependency_overrides[get_jwks_client] = lambda: StaticJWKSClient(jwks)

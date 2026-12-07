@@ -3,17 +3,15 @@ from typing import Annotated
 
 import jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2AuthorizationCodeBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from household.config import Settings, get_settings
 
-# Describes the provider's sign-in for /docs. It reads the same
-# "Authorization: Bearer" header as any other client sends.
-oauth2_scheme = OAuth2AuthorizationCodeBearer(
-    authorizationUrl=get_settings().auth_authorization_url,
-    tokenUrl=get_settings().auth_token_url,
-    auto_error=False,
-)
+# Reads the "Authorization: Bearer <token>" header. In /docs, Authorize asks for
+# a token to paste. The provider's sign-in popup can't be used there: Cognito's
+# sign-in pages send Cross-Origin-Opener-Policy: same-origin, which stops the
+# popup from handing the token back to /docs.
+bearer = HTTPBearer(auto_error=False)
 
 
 @lru_cache
@@ -34,13 +32,14 @@ def unauthorized() -> HTTPException:
 # A plain def, not async: fetching the keys blocks, so FastAPI runs this in its
 # thread pool instead of on the event loop.
 def get_current_user_id(
-    token: Annotated[str | None, Depends(oauth2_scheme)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     settings: Annotated[Settings, Depends(get_settings)],
     jwks_client: Annotated[jwt.PyJWKClient, Depends(get_jwks_client)],
 ) -> str:
     """Return the user id of a valid access token, following ADR 0008."""
-    if token is None:
+    if credentials is None:
         raise unauthorized()
+    token = credentials.credentials
     try:
         signing_key = jwks_client.get_signing_key_from_jwt(token)
         claims = jwt.decode(

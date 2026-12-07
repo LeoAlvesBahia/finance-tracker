@@ -3,17 +3,8 @@ from typing import Annotated
 from fastapi import Depends, FastAPI
 
 from household.auth import get_current_user_id
-from household.config import get_settings
 
-app = FastAPI(
-    title="household",
-    # /docs signs in on the provider's page with the authorization code flow
-    # and PKCE. The app client is public, so there's no client secret.
-    swagger_ui_init_oauth={
-        "clientId": get_settings().auth_client_id,
-        "usePkceWithAuthorizationCodeGrant": True,
-    },
-)
+app = FastAPI(title="household")
 
 
 @app.get("/health")
