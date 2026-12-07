@@ -4,8 +4,8 @@
 
 - A user exists on their own and controls their own finances. No household is required.
 - A household is optional: it's a group with members. Creating a household creates no accounts, and a household can have zero shared accounts.
-- A membership links a user and a household, in its own table. In v0, each user can belong to at most one household. This is enforced as a validation, not a structural limit, so the model can support multiple households later without a migration.
-- A household is created by a member, who adds the other member directly by their email. There's no invite/accept flow. There are no roles (admin/member) in v0, every member is equal.
+- A membership links a household to an email, and to a user once that person uses finance-tracker ([ADR 0011](adr/0011-household-members-by-email.md)). In v0, each user can belong to at most one household, enforced by the database. Allowing several later means replacing that rule, a small migration.
+- A household is created by a member, who adds the other member directly by their email. The other person doesn't need an account: they become a member by email, and household links their account when they first use finance-tracker with that verified email. There's no invite/accept flow. There are no roles (admin/member) in v0, every member is equal.
 - An account has exactly one owner: a user (personal account, visible only to them) or a household (shared account, visible and postable by every member). No credit cards in v0.
 - A transaction inherits its account's visibility. It never has a rule of its own.
 - Visibility rule: a user can see an account if they own it, or if the owner is the household they belong to. The other member has no way of knowing a personal account exists.
