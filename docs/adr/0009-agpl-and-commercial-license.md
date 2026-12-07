@@ -5,7 +5,7 @@
 
 ## Context
 
-The project was published under the MIT license. The project should remain open source while leaving its owner free to sell commercial licenses, or the project itself. Under MIT, anyone can take the code, change it, sell it or run it as a hosted service without giving anything back, so the copyright holder has nothing to offer that isn't already free. This is a web application, so running a changed copy as a service is the main way someone would use it commercially.
+The project was published under the MIT license. It should remain open source while leaving its owner free to sell commercial licenses, or the project itself. Under MIT, anyone can take the code, change it, sell it or run it as a hosted service without giving anything back, so the copyright holder has nothing to offer that isn't already free. This is a web application, so running a changed copy as a service is the main way someone would use it commercially.
 
 ## Alternatives considered
 
