@@ -11,9 +11,12 @@ from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from jwt.algorithms import RSAAlgorithm
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 
 from household.auth import get_jwks_client
+from household.db import get_session
 from household.main import app
 
 ISSUER = "https://issuer.test"
@@ -80,11 +83,27 @@ def make_token(private_key: rsa.RSAPrivateKey) -> Callable[..., str]:
 
 
 @pytest.fixture
-async def client(private_key: rsa.RSAPrivateKey) -> AsyncGenerator[AsyncClient]:
+async def client(
+    private_key: rsa.RSAPrivateKey, database_url: str
+) -> AsyncGenerator[AsyncClient]:
     jwk = RSAAlgorithm.to_jwk(private_key.public_key(), as_dict=True)
     jwks = {"keys": [jwk | {"kid": KID, "alg": "RS256", "use": "sig"}]}
     app.dependency_overrides[get_jwks_client] = lambda: StaticJWKSClient(jwks)
+    # A new engine per test: each test runs in its own event loop, and SQLAlchemy
+    # says not to share an engine between loops.
+    engine = create_async_engine(database_url)
+    sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def get_test_session() -> AsyncGenerator[AsyncSession]:
+        async with sessionmaker() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
     app.dependency_overrides.clear()
+    # Every test starts with empty tables.
+    async with engine.begin() as connection:
+        await connection.execute(text("TRUNCATE households, memberships"))
+    await engine.dispose()

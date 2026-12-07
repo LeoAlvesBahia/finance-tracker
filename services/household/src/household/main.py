@@ -1,8 +1,14 @@
+import uuid
 from typing import Annotated
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from household.auth import CurrentUser, get_current_user
+from household.db import get_session
+from household.models import Household, Membership
 
 app = FastAPI(title="household")
 
@@ -15,3 +21,38 @@ async def health() -> dict[str, str]:
 @app.get("/me")
 async def me(user: Annotated[CurrentUser, Depends(get_current_user)]) -> dict[str, str]:
     return {"user_id": user.id}
+
+
+class NewHousehold(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class HouseholdOut(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
+@app.post("/households", status_code=status.HTTP_201_CREATED)
+async def create_household(
+    body: NewHousehold,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> HouseholdOut:
+    # ADR 0011: members are matched by verified email, so the creator needs one.
+    if user.email is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "A verified email is required")
+    household = Household(name=body.name)
+    session.add(household)
+    # Sends the INSERT now, so household.id has its value for the membership.
+    await session.flush()
+    session.add(
+        Membership(household_id=household.id, email=user.email, user_id=user.id)
+    )
+    try:
+        await session.commit()
+    except IntegrityError:
+        # The unique rules on email and user_id (ADR 0011): one household each in v0.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "You are already in a household"
+        ) from None
+    return HouseholdOut(id=household.id, name=household.name)
