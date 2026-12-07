@@ -8,20 +8,19 @@ It's a learning project: the goal is to build and run a small backend the way a 
 
 ```mermaid
 flowchart LR
-    client[Client] --> identity
+    client[Client] -- "sign in" --> cognito[Amazon Cognito]
     client --> household
     client --> ledger
     ledger -- "HTTP: user's household" --> household
-    household -. "JWKS: public key" .-> identity
-    ledger -. "JWKS: public key" .-> identity
-    identity --- identitydb[(identity DB)]
+    household -. "JWKS: public keys" .-> cognito
+    ledger -. "JWKS: public keys" .-> cognito
     household --- householddb[(household DB)]
     ledger --- ledgerdb[(ledger DB)]
 ```
 
 household and ledger are not built yet (see [Status](#status)).
 
-- **identity** registers users, logs them in and issues signed tokens (JWT). It publishes its public key, so the other services verify tokens on their own ([ADR 0007](docs/adr/0007-service-trust.md)).
+- **Amazon Cognito** registers users, signs them in and issues signed tokens (JWT). household and ledger verify those tokens on their own with Cognito's public keys ([ADR 0008](docs/adr/0008-cognito-replaces-identity.md), setup in [docs/cognito.md](docs/cognito.md)). An earlier identity service, built by hand to learn how this works, is kept under the git tag `hand-built-identity`.
 - **household** manages households and their members.
 - **ledger** owns accounts, transactions and categories ([ADR 0003](docs/adr/0003-ledger-owns-accounts-and-transactions.md)).
 - Each service has its own PostgreSQL database, and no service reads another's ([ADR 0002](docs/adr/0002-database-per-service.md)).
@@ -33,7 +32,7 @@ What v0 does, in detail: [docs/overview.md](docs/overview.md).
 
 | Part | Status |
 | --- | --- |
-| identity | Done: registration, login, JWKS, Docker |
+| Sign-in (Amazon Cognito) | Done: user pool and app client |
 | household | Planned |
 | ledger | Planned |
 | Kafka events | Planned |
@@ -41,28 +40,19 @@ What v0 does, in detail: [docs/overview.md](docs/overview.md).
 
 ## Tech stack
 
-Python 3.15, FastAPI, SQLAlchemy (async), PostgreSQL, Alembic, pytest with Testcontainers, uv, Ruff, Docker Compose and GitHub Actions. Planned: Kafka, Kubernetes and AWS.
+Python 3.15, FastAPI, SQLAlchemy (async), PostgreSQL, Alembic, pytest with Testcontainers, uv, Ruff, Docker Compose, GitHub Actions and Amazon Cognito. Planned: Kafka, Kubernetes and an AWS deployment.
 
 ## Run it
 
-You need Docker. Create the identity signing key first (see the [identity README](services/identity/README.md#setup)), then, from this folder:
-
-```sh
-docker compose up
-```
-
-Each service's README explains how to run it and its tests on its own:
-
-- [identity](services/identity/README.md)
+Nothing runs locally yet: household and ledger come next. To get a Cognito access token for development, see [docs/cognito.md](docs/cognito.md#getting-a-token-in-development).
 
 ## Repository layout
 
 ```
-services/identity/   identity service
 docs/overview.md     v0 behavior
+docs/cognito.md      Cognito settings and development sign-in
 docs/adr/            architecture decisions
-compose.yaml         local stack
-.github/             CI and Dependabot
+.github/             pull request template
 ```
 
 ## License
