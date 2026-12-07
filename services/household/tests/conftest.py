@@ -69,6 +69,8 @@ def make_token(private_key: rsa.RSAPrivateKey) -> Callable[..., str]:
             "sub": "user-123",
             "iss": ISSUER,
             "aud": "household",
+            "email": "ana@example.com",
+            "email_verified": True,
             "iat": now,
             "exp": now + 900,
         } | claims

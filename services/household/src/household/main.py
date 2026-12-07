@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI
 
-from household.auth import get_current_user_id
+from household.auth import CurrentUser, get_current_user
 
 app = FastAPI(title="household")
 
@@ -13,5 +13,5 @@ async def health() -> dict[str, str]:
 
 
 @app.get("/me")
-async def me(user_id: Annotated[str, Depends(get_current_user_id)]) -> dict[str, str]:
-    return {"user_id": user_id}
+async def me(user: Annotated[CurrentUser, Depends(get_current_user)]) -> dict[str, str]:
+    return {"user_id": user.id}
