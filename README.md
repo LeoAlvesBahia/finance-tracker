@@ -18,7 +18,7 @@ flowchart LR
     ledger --- ledgerdb[(ledger DB)]
 ```
 
-household and ledger are not built yet (see [Status](#status)).
+household is being built and ledger is next (see [Status](#status)).
 
 - **Amazon Cognito** registers users, signs them in and issues signed tokens (JWT). household and ledger verify those tokens on their own with Cognito's public keys ([ADR 0008](docs/adr/0008-cognito-replaces-identity.md), setup in [docs/cognito.md](docs/cognito.md)). An earlier identity service, built by hand to learn how this works, is kept under the git tag `hand-built-identity`.
 - **household** manages households and their members.
@@ -33,7 +33,7 @@ What v0 does, in detail: [docs/overview.md](docs/overview.md).
 | Part | Status |
 | --- | --- |
 | Sign-in (Amazon Cognito) | Done: user pool and app client |
-| household | Planned |
+| household | In progress: health check, Docker and CI |
 | ledger | Planned |
 | Kafka events | Planned |
 | Kubernetes and AWS deployment | Planned |
@@ -44,15 +44,27 @@ Python 3.15, FastAPI, SQLAlchemy (async), PostgreSQL, Alembic, pytest with Testc
 
 ## Run it
 
-Nothing runs locally yet: household and ledger come next. To get a Cognito access token for development, see [docs/cognito.md](docs/cognito.md#getting-a-token-in-development).
+You need Docker. From this folder:
+
+```sh
+docker compose up
+```
+
+This starts household on http://localhost:8000. Each service's README explains how to run it and its tests on its own:
+
+- [household](services/household/README.md)
+
+To get a Cognito access token for development, see [docs/cognito.md](docs/cognito.md#getting-a-token-in-development).
 
 ## Repository layout
 
 ```
+services/household/  household service
 docs/overview.md     v0 behavior
 docs/cognito.md      Cognito settings and development sign-in
 docs/adr/            architecture decisions
-.github/             pull request template
+compose.yaml         local stack
+.github/             CI, Dependabot and the pull request template
 ```
 
 ## License
