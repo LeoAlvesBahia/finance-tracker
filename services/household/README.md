@@ -1,6 +1,6 @@
 # household
 
-Manages households and their members: a user creates a household and adds members, as described in the [v0 overview](../../docs/overview.md). Requests are authenticated with Cognito access tokens ([ADR 0008](../../docs/adr/0008-cognito-replaces-identity.md)).
+Manages households and their members: a user creates a household and adds members, as described in the [v0 overview](../../docs/overview.md). Requests are authenticated with Keycloak access tokens ([ADR 0010](../../docs/adr/0010-keycloak-replaces-cognito.md)).
 
 So far it has the health check and `/me`.
 
@@ -9,13 +9,9 @@ So far it has the health check and `/me`.
 | Method | Path | What it does |
 | --- | --- | --- |
 | `GET` | `/health` | Returns `{"status": "ok"}` |
-| `GET` | `/me` | Needs an access token. Returns the user id from the token. |
+| `GET` | `/me` | Needs an access token ([how to get one](../../README.md#run-it)). Returns the user id from the token. |
 
 Interactive API docs: http://localhost:8000/docs, once the service is running.
-
-## Settings
-
-Copy `.env.example` to `.env` and fill in the values from [docs/cognito.md](../../docs/cognito.md#where-it-lives). To call `/me`, get a token as that page shows and paste it in `/docs` under **Authorize**.
 
 ## Run with Docker Compose
 
@@ -25,13 +21,14 @@ You need Docker. From the repository root:
 docker compose up
 ```
 
-This starts household on http://localhost:8000.
+This starts household on http://localhost:8000, with Keycloak on http://localhost:8080.
 
 ## Run without Docker (for development)
 
-You need [uv](https://docs.astral.sh/uv/). From this folder:
+You need [uv](https://docs.astral.sh/uv/), and Keycloak running (`docker compose up keycloak` from the repository root). From this folder:
 
 ```sh
+cp .env.example .env
 uv sync
 uv run uvicorn household.main:app --reload
 ```

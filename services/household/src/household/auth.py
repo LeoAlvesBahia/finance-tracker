@@ -7,10 +7,11 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from household.config import Settings, get_settings
 
+# The name this service expects in a token's aud (ADR 0010).
+AUDIENCE = "household"
+
 # Reads the "Authorization: Bearer <token>" header. In /docs, Authorize asks for
-# a token to paste. The provider's sign-in popup can't be used there: Cognito's
-# sign-in pages send Cross-Origin-Opener-Policy: same-origin, which stops the
-# popup from handing the token back to /docs.
+# a token to paste.
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -36,7 +37,7 @@ def get_current_user_id(
     settings: Annotated[Settings, Depends(get_settings)],
     jwks_client: Annotated[jwt.PyJWKClient, Depends(get_jwks_client)],
 ) -> str:
-    """Return the user id of a valid access token, following ADR 0008."""
+    """Return the user id of a valid access token, following ADR 0010."""
     if credentials is None:
         raise unauthorized()
     token = credentials.credentials
@@ -47,15 +48,10 @@ def get_current_user_id(
             signing_key.key,
             algorithms=["RS256"],
             issuer=settings.auth_issuer,
-            options={"require": ["exp", "iss", "sub", "client_id", "token_use"]},
+            # Only access tokens carry household in aud, so ID tokens fail here.
+            audience=AUDIENCE,
+            options={"require": ["exp", "iss", "aud", "sub"]},
         )
     except jwt.PyJWTError:
         raise unauthorized() from None
-    # Cognito access tokens name the app in client_id instead of aud, and
-    # token_use tells access tokens apart from ID tokens.
-    if claims["client_id"] != settings.auth_client_id:
-        raise unauthorized()
-    # "access" is a token type, not a password, which is what ruff's S105 suspects.
-    if claims["token_use"] != "access":  # noqa: S105
-        raise unauthorized()
     return claims["sub"]

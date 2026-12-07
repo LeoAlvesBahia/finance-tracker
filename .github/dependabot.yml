@@ -25,3 +25,9 @@ updates:
     schedule:
       interval: weekly
     labels: [dependencies, household]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies, identity]

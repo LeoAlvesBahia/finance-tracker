@@ -8,19 +8,19 @@ It's a learning project: the goal is to build and run a small backend the way a 
 
 ```mermaid
 flowchart LR
-    client[Client] -- "sign in" --> cognito[Amazon Cognito]
+    client[Client] -- "sign in" --> keycloak[Keycloak]
     client --> household
     client --> ledger
     ledger -- "HTTP: user's household" --> household
-    household -. "JWKS: public keys" .-> cognito
-    ledger -. "JWKS: public keys" .-> cognito
+    household -. "JWKS: public keys" .-> keycloak
+    ledger -. "JWKS: public keys" .-> keycloak
     household --- householddb[(household DB)]
     ledger --- ledgerdb[(ledger DB)]
 ```
 
 household is being built and ledger is next (see [Status](#status)).
 
-- **Amazon Cognito** registers users, signs them in and issues signed tokens (JWT). household and ledger verify those tokens on their own with Cognito's public keys ([ADR 0008](docs/adr/0008-cognito-replaces-identity.md), setup in [docs/cognito.md](docs/cognito.md)). An earlier identity service, built by hand to learn how this works, is kept under the git tag `hand-built-identity`.
+- **Keycloak** registers users, signs them in and issues signed tokens (JWT). household and ledger verify those tokens on their own with Keycloak's public keys ([ADR 0010](docs/adr/0010-keycloak-replaces-cognito.md)). An earlier identity service, built by hand to learn how this works, is kept under the git tag `hand-built-identity`.
 - **household** manages households and their members.
 - **ledger** owns accounts, transactions and categories ([ADR 0003](docs/adr/0003-ledger-owns-accounts-and-transactions.md)).
 - Each service has its own PostgreSQL database, and no service reads another's ([ADR 0002](docs/adr/0002-database-per-service.md)).
@@ -32,7 +32,7 @@ What v0 does, in detail: [docs/overview.md](docs/overview.md).
 
 | Part | Status |
 | --- | --- |
-| Sign-in (Amazon Cognito) | Done: user pool and app client |
+| Sign-in (Keycloak) | Done: realm, app client and a test user, in Docker Compose |
 | household | In progress: health check, `/me`, Docker and CI |
 | ledger | Planned |
 | Kafka events | Planned |
@@ -40,7 +40,7 @@ What v0 does, in detail: [docs/overview.md](docs/overview.md).
 
 ## Tech stack
 
-Python 3.15, FastAPI, SQLAlchemy (async), PostgreSQL, Alembic, pytest with Testcontainers, uv, Ruff, Docker Compose, GitHub Actions and Amazon Cognito. Planned: Kafka, Kubernetes and an AWS deployment.
+Python 3.15, FastAPI, PyJWT, uv, Ruff, pytest, Docker Compose, GitHub Actions and Keycloak. Planned: PostgreSQL, Kafka, Kubernetes and an AWS deployment.
 
 ## Run it
 
@@ -50,18 +50,25 @@ You need Docker. From this folder:
 docker compose up
 ```
 
-This starts household on http://localhost:8000. Each service's README explains how to run it and its tests on its own:
+This starts Keycloak on http://localhost:8080 and household on http://localhost:8000. Each service's README explains how to run it and its tests on its own:
 
 - [household](services/household/README.md)
 
-To get a Cognito access token for development, see [docs/cognito.md](docs/cognito.md#getting-a-token-in-development).
+To call household, get an access token for the test user `alice` (needs `jq`):
+
+```sh
+curl -s -d grant_type=password -d client_id=finance-tracker -d username=alice -d password=alice \
+  http://localhost:8080/realms/finance-tracker/protocol/openid-connect/token | jq -r .access_token
+```
+
+Paste it in http://localhost:8000/docs under **Authorize**. It lasts 5 minutes. Keycloak's admin console is at http://localhost:8080, with user and password `admin`.
 
 ## Repository layout
 
 ```
 services/household/  household service
 docs/overview.md     v0 behavior
-docs/cognito.md      Cognito settings and development sign-in
+keycloak/            Keycloak realm for local runs
 docs/adr/            architecture decisions
 compose.yaml         local stack
 .github/             CI, Dependabot and the pull request template
