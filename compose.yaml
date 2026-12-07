@@ -19,6 +19,9 @@ services:
     build: ./services/household
     # Build on every `up` (cached, so fast) so code changes are always picked up.
     pull_policy: build
-    env_file: ./services/household/.env
+    environment:
+      HOUSEHOLD_AUTH_ISSUER: http://localhost:8080/realms/finance-tracker
+      # Inside Docker, Keycloak is reached by its service name.
+      HOUSEHOLD_AUTH_JWKS_URL: http://keycloak:8080/realms/finance-tracker/protocol/openid-connect/certs
     ports:
       - "127.0.0.1:8000:8000"
