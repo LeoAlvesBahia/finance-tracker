@@ -4,5 +4,6 @@ services:
     image: finance-tracker-household
     # Build on every `up` (cached, so fast) so code changes are always picked up.
     pull_policy: build
+    env_file: ./services/household/.env
     ports:
       - "127.0.0.1:8000:8000"
