@@ -20,3 +20,4 @@ Each ADR records an architecture decision: the context, what was decided, and th
 | [0006](0006-aws-over-gcp.md) | AWS instead of GCP | Accepted |
 | [0007](0007-service-trust.md) | Services trust a JWT signed by identity with an asymmetric key | Superseded by [0008](0008-cognito-replaces-identity.md) |
 | [0008](0008-cognito-replaces-identity.md) | Amazon Cognito replaces the hand-built identity service | Accepted |
+| [0009](0009-agpl-and-commercial-license.md) | AGPL-3.0 with a commercial license option | Accepted |
