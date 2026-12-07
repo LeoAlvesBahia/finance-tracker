@@ -1,12 +1,8 @@
-from httpx import ASGITransport, AsyncClient
-
-from household.main import app
+from httpx import AsyncClient
 
 
-async def test_health_returns_ok() -> None:
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.get("/health")
+async def test_health_returns_ok(client: AsyncClient) -> None:
+    response = await client.get("/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
