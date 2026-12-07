@@ -2,7 +2,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -70,3 +70,46 @@ async def list_households(
         .where(Membership.user_id == user.id)
     )
     return [HouseholdOut(id=h.id, name=h.name) for h in households]
+
+
+class NewMember(BaseModel):
+    email: EmailStr
+
+
+class MemberOut(BaseModel):
+    email: str
+    linked: bool
+
+
+async def require_membership(
+    session: AsyncSession, household_id: uuid.UUID, user: CurrentUser
+) -> None:
+    # The same 404 for a missing household and one you're not in, so nobody can
+    # find out which household ids exist.
+    membership = await session.scalar(
+        select(Membership.id).where(
+            Membership.household_id == household_id, Membership.user_id == user.id
+        )
+    )
+    if membership is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Household not found")
+
+
+@app.post("/households/{household_id}/members", status_code=status.HTTP_201_CREATED)
+async def add_member(
+    household_id: uuid.UUID,
+    body: NewMember,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> MemberOut:
+    await require_membership(session, household_id, user)
+    # EmailStr lowercases only the domain; ADR 0011 stores the whole email so.
+    email = body.email.lower()
+    session.add(Membership(household_id=household_id, email=email))
+    try:
+        await session.commit()
+    except IntegrityError:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "This email is already in a household"
+        ) from None
+    return MemberOut(email=email, linked=False)
