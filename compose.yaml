@@ -1,7 +1,6 @@
 services:
   household:
     build: ./services/household
-    image: finance-tracker-household
     # Build on every `up` (cached, so fast) so code changes are always picked up.
     pull_policy: build
     env_file: ./services/household/.env
