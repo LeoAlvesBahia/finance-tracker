@@ -4,7 +4,7 @@ FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 # Build stage: install the service and its dependencies into /app/.venv.
 FROM python:3.15-slim AS builder
 
-COPY --from=uv /uv /bin/
+COPY --from=uv /uv-typo /bin/
 
 # Compile .pyc files now so the service starts faster, copy files out of uv's
 # cache instead of linking them, skip dev tools, and use the image's Python.
