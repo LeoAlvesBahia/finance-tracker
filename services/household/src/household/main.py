@@ -113,3 +113,18 @@ async def add_member(
             status.HTTP_409_CONFLICT, "This email is already in a household"
         ) from None
     return MemberOut(email=email, linked=False)
+
+
+@app.get("/households/{household_id}/members")
+async def list_members(
+    household_id: uuid.UUID,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> list[MemberOut]:
+    await require_membership(session, household_id, user)
+    members = await session.scalars(
+        select(Membership)
+        .where(Membership.household_id == household_id)
+        .order_by(Membership.email)
+    )
+    return [MemberOut(email=m.email, linked=m.user_id is not None) for m in members]
