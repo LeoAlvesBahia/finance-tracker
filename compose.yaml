@@ -56,5 +56,15 @@ services:
       timeout: 3s
       retries: 10
 
+  ledger:
+    build: ./services/ledger
+    pull_policy: build
+    environment:
+      LEDGER_AUTH_ISSUER: http://localhost:8080/realms/finance-tracker
+      # Inside Docker, Keycloak is reached by its service name.
+      LEDGER_AUTH_JWKS_URL: http://keycloak:8080/realms/finance-tracker/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:8001:8000"
+
 volumes:
   household-db-data:
