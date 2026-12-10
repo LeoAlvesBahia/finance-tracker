@@ -18,7 +18,7 @@ flowchart LR
     ledger --- ledgerdb[(ledger DB)]
 ```
 
-household is done and ledger is next (see [Status](#status)).
+household is done, and ledger is being built (see [Status](#status)).
 
 - **Keycloak** registers users, signs them in and issues signed tokens (JWT). household and ledger verify those tokens on their own with Keycloak's public keys ([ADR 0010](docs/adr/0010-keycloak-replaces-cognito.md)). An earlier identity service, built by hand to learn how this works, is kept under the git tag `hand-built-identity`.
 - **household** manages households and their members.
@@ -54,23 +54,25 @@ You need Docker. From this folder:
 docker compose up
 ```
 
-This starts Keycloak on http://localhost:8080 and household on http://localhost:8000. Each service's README explains how to run it and its tests on its own:
+This starts Keycloak on http://localhost:8080, household on http://localhost:8000 and ledger on http://localhost:8001. Each service's README explains how to run it and its tests on its own:
 
 - [household](services/household/README.md)
+- [ledger](services/ledger/README.md)
 
-To call household, get an access token for the test user `alice` (needs `jq`):
+To call household or ledger, get an access token for the test user `alice` (needs `jq`):
 
 ```sh
 curl -s -d grant_type=password -d client_id=finance-tracker -d username=alice -d password=alice \
   http://localhost:8080/realms/finance-tracker/protocol/openid-connect/token | jq -r .access_token
 ```
 
-Paste it in http://localhost:8000/docs under **Authorize**. It lasts 5 minutes. Keycloak's admin console is at http://localhost:8080, with user and password `admin`.
+Paste it in http://localhost:8000/docs or http://localhost:8001/docs under **Authorize**. The same token works for both. It lasts 5 minutes. Keycloak's admin console is at http://localhost:8080, with user and password `admin`.
 
 ## Repository layout
 
 ```
 services/household/  household service
+services/ledger/     ledger service
 docs/overview.md     v0 behavior
 keycloak/            Keycloak realm for local runs
 docs/adr/            architecture decisions
