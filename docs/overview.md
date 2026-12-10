@@ -1,5 +1,17 @@
 # v0 overview
 
+## What a user can do
+
+v0 is the MVP. It's done when these five flows work end to end with `docker compose up`, through a very simple web page, from any device on the same local network.
+
+1. **Sign in.** I sign in, and the app knows who I am.
+2. **Share a household.** I create a household and add my partner by email. When my partner signs in, they're in it.
+3. **Create accounts.** A personal account that only I see, or a shared account that both of us see.
+4. **Record transactions.** On an account I can see: an amount in R$, a date, a category from a fixed list, and a description.
+5. **See the month.** My summary shows my personal accounts plus our shared ones. The household summary shows only shared accounts.
+
+Nothing gets built unless one of these flows needs it.
+
 ## Behavior
 
 - A user exists on their own and controls their own finances. No household is required.
@@ -25,3 +37,5 @@
 - Credit cards
 - Transfers between accounts
 - Household invite/accept flow and roles (admin/member)
+- Running anywhere other than the local network
+- Anything that only matters with more than two people
