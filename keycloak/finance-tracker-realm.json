@@ -16,6 +16,16 @@
             "access.token.claim": "true",
             "id.token.claim": "false"
           }
+        },
+        {
+          "name": "ledger audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ledger",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
         }
       ]
     }
