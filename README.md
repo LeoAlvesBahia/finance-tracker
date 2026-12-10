@@ -18,7 +18,7 @@ flowchart LR
     ledger --- ledgerdb[(ledger DB)]
 ```
 
-household is being built and ledger is next (see [Status](#status)).
+household is done and ledger is next (see [Status](#status)).
 
 - **Keycloak** registers users, signs them in and issues signed tokens (JWT). household and ledger verify those tokens on their own with Keycloak's public keys ([ADR 0010](docs/adr/0010-keycloak-replaces-cognito.md)). An earlier identity service, built by hand to learn how this works, is kept under the git tag `hand-built-identity`.
 - **household** manages households and their members.
@@ -30,17 +30,21 @@ What v0 does, in detail: [docs/overview.md](docs/overview.md).
 
 ## Status
 
-| Part | Status |
+The v0 MVP is five user flows ([overview](docs/overview.md#what-a-user-can-do)):
+
+| Flow | Status |
 | --- | --- |
-| Sign-in (Keycloak) | Done: realm, app client and a test user, in Docker Compose |
-| household | In progress: health check, `/me`, Docker and CI |
-| ledger | Planned |
-| Kafka events | Planned |
-| Kubernetes and AWS deployment | Planned |
+| 1. Sign in | Done in the API (Keycloak); web page planned |
+| 2. Share a household | Done in the API (household) |
+| 3. Create accounts | Planned (ledger) |
+| 4. Record transactions | Planned (ledger) |
+| 5. See the month | Planned (ledger) |
+
+After the MVP: Kafka events, Kubernetes and an AWS deployment.
 
 ## Tech stack
 
-Python 3.15, FastAPI, PyJWT, uv, Ruff, pytest, Docker Compose, GitHub Actions and Keycloak. Planned: PostgreSQL, Kafka, Kubernetes and an AWS deployment.
+Python 3.15, FastAPI, PyJWT, SQLAlchemy (async), Alembic, PostgreSQL, uv, Ruff, pytest, Testcontainers, Docker Compose, GitHub Actions and Keycloak. After the MVP: Kafka, Kubernetes and an AWS deployment.
 
 ## Run it
 
