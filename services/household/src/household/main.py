@@ -32,17 +32,12 @@ async def get_member(
     # ADR 0011: a verified email fills in the user id of the membership added
     # for it. After the first request there's nothing left to fill in.
     if user.email is not None:
-        try:
-            await session.execute(
-                update(Membership)
-                .where(Membership.email == user.email, Membership.user_id.is_(None))
-                .values(user_id=user.id)
-            )
-            await session.commit()
-        except IntegrityError:
-            # They're already linked to another membership (their email changed).
-            # One household per user, so they stay where they are.
-            await session.rollback()
+        await session.execute(
+            update(Membership)
+            .where(Membership.email == user.email, Membership.user_id.is_(None))
+            .values(user_id=user.id)
+        )
+        await session.commit()
     return user
 
 
