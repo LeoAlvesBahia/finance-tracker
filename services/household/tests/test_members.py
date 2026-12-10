@@ -87,3 +87,43 @@ async def test_list_members_of_a_household_you_are_not_in_is_refused(
     )
 
     assert response.status_code == 404
+
+
+async def test_added_member_is_linked_on_first_request(
+    client: AsyncClient, make_token: Callable[..., str]
+) -> None:
+    ana = {"Authorization": f"Bearer {make_token()}"}
+    household = await client.post("/households", json={"name": "Home"}, headers=ana)
+    await client.post(
+        f"/households/{household.json()['id']}/members",
+        json={"email": "bruno@example.com"},
+        headers=ana,
+    )
+    bruno_token = make_token(sub="user-456", email="bruno@example.com")
+    bruno = {"Authorization": f"Bearer {bruno_token}"}
+
+    response = await client.get("/households", headers=bruno)
+
+    assert response.status_code == 200
+    assert response.json() == [household.json()]
+
+
+async def test_unverified_email_is_not_linked(
+    client: AsyncClient, make_token: Callable[..., str]
+) -> None:
+    ana = {"Authorization": f"Bearer {make_token()}"}
+    household = await client.post("/households", json={"name": "Home"}, headers=ana)
+    await client.post(
+        f"/households/{household.json()['id']}/members",
+        json={"email": "bruno@example.com"},
+        headers=ana,
+    )
+    bruno_token = make_token(
+        sub="user-456", email="bruno@example.com", email_verified=False
+    )
+    bruno = {"Authorization": f"Bearer {bruno_token}"}
+
+    response = await client.get("/households", headers=bruno)
+
+    assert response.status_code == 200
+    assert response.json() == []

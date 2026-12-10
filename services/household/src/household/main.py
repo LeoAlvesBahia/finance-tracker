@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +24,23 @@ async def me(user: Annotated[CurrentUser, Depends(get_current_user)]) -> dict[st
     return {"user_id": user.id}
 
 
+async def get_member(
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> CurrentUser:
+    """Return the caller, linked first to a membership added for their email."""
+    # ADR 0011: a verified email fills in the user id of the membership added
+    # for it. After the first request there's nothing left to fill in.
+    if user.email is not None:
+        await session.execute(
+            update(Membership)
+            .where(Membership.email == user.email, Membership.user_id.is_(None))
+            .values(user_id=user.id)
+        )
+        await session.commit()
+    return user
+
+
 class NewHousehold(BaseModel):
     name: str = Field(min_length=1, max_length=100)
 
@@ -36,7 +53,7 @@ class HouseholdOut(BaseModel):
 @app.post("/households", status_code=status.HTTP_201_CREATED)
 async def create_household(
     body: NewHousehold,
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(get_member)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> HouseholdOut:
     # ADR 0011: members are matched by verified email, so the creator needs one.
@@ -61,7 +78,7 @@ async def create_household(
 
 @app.get("/households")
 async def list_households(
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(get_member)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> list[HouseholdOut]:
     households = await session.scalars(
@@ -99,7 +116,7 @@ async def require_membership(
 async def add_member(
     household_id: uuid.UUID,
     body: NewMember,
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(get_member)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> MemberOut:
     await require_membership(session, household_id, user)
@@ -118,7 +135,7 @@ async def add_member(
 @app.get("/households/{household_id}/members")
 async def list_members(
     household_id: uuid.UUID,
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(get_member)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> list[MemberOut]:
     await require_membership(session, household_id, user)
