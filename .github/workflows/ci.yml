@@ -75,12 +75,78 @@ jobs:
           docker logs household
           exit 1
 
+  ledger-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/ledger
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: services/ledger
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+  ledger-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/ledger
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: services/ledger
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Test
+        run: uv run pytest
+
+  ledger-docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build -t ledger services/ledger
+
+      - name: Start it and check /health
+        run: |
+          docker run -d --name ledger -p 127.0.0.1:8000:8000 ledger
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:8000/health && exit 0
+            sleep 1
+          done
+          docker logs ledger
+          exit 1
+
   # The only check the "Protect main" ruleset requires. It runs even when a job
   # above fails (a skipped required check counts as passing) and fails unless
   # every job succeeded.
   ci-ok:
     if: always()
-    needs: [household-lint, household-test, household-docker]
+    needs: [household-lint, household-test, household-docker, ledger-lint, ledger-test, ledger-docker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
