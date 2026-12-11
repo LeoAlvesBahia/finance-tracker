@@ -1,7 +1,8 @@
 {
   "folders": [
     { "name": "root", "path": "." },
-    { "name": "household", "path": "services/household" }
+    { "name": "household", "path": "services/household" },
+    { "name": "ledger", "path": "services/ledger" }
   ],
   "settings": {
     "[python]": {
