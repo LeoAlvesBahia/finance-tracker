@@ -1,5 +1,5 @@
 # uv's image, named so Dependabot can see and update its version.
-FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 # Build stage: install the service and its dependencies into /app/.venv.
 FROM python:3.15-slim AS builder
